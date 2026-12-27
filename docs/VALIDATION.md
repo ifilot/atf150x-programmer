@@ -9,7 +9,23 @@ independently read back the ATF1504AS test image, which the official programmer
 also verified successfully. Application-level truth-table testing and physical
 Linux USB operation remain pending.
 
-## Checks completed during implementation
+## ATF1508AS software validation
+
+WinCUPL 5.30.4 and fitter 1.8.7.8 generated the PLCC-84 logic example
+(`QF74136`, checksum `5BEB`). Tests check all 74,134 mapped coordinates,
+padding, both reserved fuses, JTAG protection, maximum sequence length,
+326-bit TAP writes and reads, and GUI region coverage. Linux PTY tests
+exercise 234-word erase, flash with staged activation and verify, plus
+mismatched-device rejection. All 74,136 JEDEC indices, including the two unmapped entries, matched the
+pinned Project Bureau mapping directly. The Leonardo build uses 9,500 bytes of Flash
+and 536 bytes of static RAM.
+
+No ATF1508AS hardware has been programmed during these checks. Confirm the
+ID and read back a known-good vendor-programmed image before testing writes
+on a spare target. Independent confirmation of activation, programming
+timing and physical readback is still pending.
+
+## Earlier checks for ATF1502AS and ATF1504AS
 
 - Native Linux C++17 Release build using GCC.
 - Native Windows executable cross-built with MinGW-w64.

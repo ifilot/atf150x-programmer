@@ -94,7 +94,7 @@ void ProgrammerWorker::Execute(Task task, const QString& port, Device expected,
     if (device == Device::kUnknown) {
         emit OperationFinished(
             false, tr("No supported CPLD answered (IDCODE 0x%1). Check that "
-                      "an ATF1502AS or ATF1504AS is seated correctly.")
+                      "one ATF1502AS, ATF1504AS or ATF1508AS is connected.")
                        .arg(idcode));
         return;
     }
@@ -106,8 +106,9 @@ void ProgrammerWorker::Execute(Task task, const QString& port, Device expected,
     }
     if (expected != Device::kUnknown && expected != device) {
         emit OperationFinished(
-            false, tr("The JEDEC file targets %1, but the socket holds %2.")
-                       .arg(QString::fromLatin1(DeviceName(expected)), name));
+            false,
+            tr("The JEDEC file targets %1, but the connected device is %2.")
+                .arg(QString::fromLatin1(DeviceName(expected)), name));
         return;
     }
     Operation operation = task == Task::kErase   ? Operation::kErase

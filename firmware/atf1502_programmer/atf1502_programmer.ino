@@ -67,7 +67,7 @@ atf::Device active_device = atf::Device::kUnknown;
 bool driving = false;
 bool overflow = false;
 // Fixed storage bounds RAM use and lets the parser discard overlong frames.
-char line[96];
+char line[atf::kFrameCapacity];
 uint8_t line_length = 0;
 uint32_t last_byte = 0;
 uint32_t last_command = 0;
@@ -112,14 +112,14 @@ void DrivePins() {
 /**
  * @brief Sends a sequence-tagged, CRC-protected response over USB serial.
  *
- * @pre The decimal sequence, space and payload fit the 80-byte body buffer.
+ * @pre The decimal sequence, space and payload fit the reply buffer.
  * Current handlers only pass short, bounded payloads.
  *
  * @param[in] sequence Request sequence, from zero through 65535.
  * @param[in] payload Non-null, null-terminated OK/ERR response text.
  */
 void Reply(unsigned int sequence, const char* payload) {
-    char buffer[80];
+    char buffer[atf::kFrameCapacity];
     snprintf(buffer, sizeof(buffer), "%u %s", sequence, payload);
     uint16_t crc = atf::Crc16(buffer, strlen(buffer));
     Serial.print(buffer);
@@ -154,7 +154,7 @@ void HandleWord(unsigned int sequence, bool write, char* start) {
         return;
     }
     unsigned int bytes = (bits + 7) / 8;
-    uint8_t data[21] = {};
+    uint8_t data[atf::kMaxWordBytes] = {};
     if (write) {
         // Validate the entire word before issuing a programming instruction.
         const char* hex_data = end + 1;
@@ -183,7 +183,7 @@ void HandleWord(unsigned int sequence, bool write, char* start) {
         Reply(sequence, "OK");
     } else {
         jtag.Read(static_cast<unsigned int>(address), bits, data);
-        char buffer[48] = "OK ";
+        char buffer[4 + 2 * atf::kMaxWordBytes] = "OK ";
         for (unsigned int i = 0; i < bytes; ++i) {
             size_t offset = 3 + 2 * i;
             snprintf(buffer + offset, sizeof(buffer) - offset, "%02X", data[i]);

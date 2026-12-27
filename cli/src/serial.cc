@@ -282,7 +282,7 @@ Status Serial::ReadLine(std::string* output) {
         if (c != '\r') {
             text += c;
         }
-        if (text.size() > 95) {
+        if (text.size() >= kFrameCapacity) {
             return Status("Oversized firmware response");
         }
     }

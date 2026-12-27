@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-rem Build matched PLCC-44 validation images with WinCUPL II.
+rem Build PLCC-44 and PLCC-84 validation images with WinCUPL II.
 rem CUPL_ROOT may be overridden before invoking this script.
 
 if not defined CUPL_ROOT set "CUPL_ROOT=C:\WINCUPL"
@@ -24,7 +24,10 @@ if errorlevel 1 goto :error
 call :build atf1504as-plcc44 f1504ispplcc44 find1504.exe P1504C44
 if errorlevel 1 goto :error
 
-echo Built both validation JEDEC files.
+call :build atf1508as-plcc84 f1508ispplcc84 find1508.exe P1508C84
+if errorlevel 1 goto :error
+
+echo Built all three validation JEDEC files.
 popd
 exit /B 0
 

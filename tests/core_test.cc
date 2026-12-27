@@ -173,7 +173,8 @@ int main() {
     }
     ATF_CHECK(cell_count == 16802);
     // FuseLocation is the injective permutation used by PackFuses.
-    for (auto device : {atf::Device::kAtf1502as, atf::Device::kAtf1504as}) {
+    for (auto device : {atf::Device::kAtf1502as, atf::Device::kAtf1504as,
+                        atf::Device::kAtf1508as}) {
         std::set<std::pair<unsigned int, unsigned int>> cells;
         for (unsigned int i = 0; i < atf::FuseCount(device); ++i) {
             unsigned int row = 0;
@@ -280,6 +281,56 @@ int main() {
     bad4 = f4;
     bad4[34186] = 1;
     ExpectRejected(BuildJedec(bad4));
+    // Check the 1508 permutation in the opposite direction, including
+    // columns above 255, the six erased padding bits and the last row.
+    constexpr auto device8 = atf::Device::kAtf1508as;
+    atf::Fuses f8(74136, 0);
+    for (unsigned int i = 74114; i < 74118; ++i) {
+        f8[i] = 1;
+    }
+    auto parsed8 = ParseForTest(BuildJedec(f8));
+    ATF_CHECK(parsed8.device == device8);
+    auto image8 = atf::PackFuses(device8, parsed8.fuses);
+    ATF_CHECK(image8.size() == 234);
+    ATF_CHECK(image8.at(250).size() == 41);
+    ATF_CHECK(atf::WordBits(device8, 251) == 0);
+    size_t mapped = 0;
+    for (const auto& entry : image8) {
+        unsigned int row = entry.first;
+        for (unsigned int col = 0; col < atf::WordBits(device8, row); ++col) {
+            unsigned int index;
+            if (row < 224 && col < 6) {
+                ATF_CHECK(entry.second[0] & (1u << col));
+                continue;
+            }
+            if (row < 12) {
+                index = 61440 + row * 320 + 325 - col;
+            } else if (row < 108) {
+                index = row - 12 + (325 - col) * 96;
+            } else if (row >= 128 && row < 224) {
+                index = 30720 + row - 128 + (325 - col) * 96;
+            } else if (row >= 224 && row <= 250) {
+                index = 65280 + row - 224 + (325 - col) * 27;
+            } else if (row == 256) {
+                index = 74082 + 31 - col;
+            } else if (row == 512) {
+                index = 74114 + 3 - col;
+            } else {
+                ATF_CHECK(row == 768);
+                index = 74118 + 15 - col;
+            }
+            unsigned int r = 0, c = 0;
+            ATF_CHECK(atf::FuseLocation(device8, index, &r, &c));
+            ATF_CHECK(r == row && c == col);
+            ++mapped;
+        }
+    }
+    ATF_CHECK(mapped == 74134);
+    for (unsigned int i : {74114u, 74115u, 74116u, 74117u, 74134u, 74135u}) {
+        auto bad = f8;
+        bad[i] ^= 1;
+        ExpectRejected(BuildJedec(bad));
+    }
     // Exercise the actual firmware JTAG engine with independent TAP
     // transitions.
     atf::testing::Tap tap;

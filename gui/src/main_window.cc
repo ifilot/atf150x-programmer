@@ -144,7 +144,8 @@ MainWindow::MainWindow(QWidget* parent)
       settings_(QStringLiteral("atf150x-programmer"),
                 QStringLiteral("ATF150x Programmer")) {
     qRegisterMetaType<ProbeResult>();
-    setWindowTitle(tr("ATF150x Programmer %1").arg(kVersion));
+    setWindowTitle(
+        tr("ATF150x Programmer %1").arg(QString::fromLatin1(kVersion)));
     setAcceptDrops(true);
 
     worker_ = new ProgrammerWorker();
@@ -196,7 +197,8 @@ MainWindow::MainWindow(QWidget* parent)
     UpdateDocumentPanel();
     UpdateActions();
 
-    AppendLog(tr("ATF150x Programmer %1 started.").arg(kVersion));
+    AppendLog(tr("ATF150x Programmer %1 started.")
+                  .arg(QString::fromLatin1(kVersion)));
     if (BundledFirmwarePath().isEmpty()) {
         AppendLog(
             tr("No bundled Leonardo firmware found; firmware "
@@ -247,7 +249,7 @@ void MainWindow::CreateActions() {
     identify_action_ = new QAction(
         s->standardIcon(QStyle::SP_FileDialogInfoView), tr("&Identify"), this);
     identify_action_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_I));
-    identify_action_->setToolTip(tr("Read the IDCODE of the socketed CPLD"));
+    identify_action_->setToolTip(tr("Read the IDCODE of the connected CPLD"));
     connect(identify_action_, &QAction::triggered, this,
             [this] { StartTask(Task::kIdentify); });
 
@@ -807,7 +809,7 @@ void MainWindow::OfferFirmwareInstall(const ProbeResult& result) {
                         tr("Install the bundled firmware v%1 now? The current "
                            "sketch is replaced; the Arduino bootloader is "
                            "kept.")
-                            .arg(kVersion),
+                            .arg(QString::fromLatin1(kVersion)),
                     QMessageBox::Yes | QMessageBox::No, this);
     box.setDefaultButton(QMessageBox::Yes);
     if (box.exec() == QMessageBox::Yes) {
@@ -844,7 +846,7 @@ void MainWindow::StartTask(Task task) {
     if (task == Task::kErase) {
         auto answer = QMessageBox::warning(
             this, tr("Erase device"),
-            tr("Erase the CPLD in the socket? Its current design is "
+            tr("Erase the connected CPLD? Its current design is "
                "destroyed."),
             QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
         if (answer != QMessageBox::Yes) {
@@ -938,12 +940,13 @@ void MainWindow::InstallFirmware() {
         tr("Install ATF150x programmer firmware v%1 on %2?\n\nThe sketch "
            "currently on the Leonardo is replaced. Do not disconnect the "
            "USB cable until the installation finishes.")
-            .arg(kVersion, port->name),
+            .arg(QString::fromLatin1(kVersion), port->name),
         QMessageBox::Ok | QMessageBox::Cancel, QMessageBox::Ok);
     if (answer != QMessageBox::Ok) {
         return;
     }
-    AppendLog(tr("Installing firmware v%1 on %2…").arg(kVersion, port->name));
+    AppendLog(tr("Installing firmware v%1 on %2…")
+                  .arg(QString::fromLatin1(kVersion), port->name));
     SetBusy(true, tr("Installing firmware"));
     LeonardoPort target = *port;
     QMetaObject::invokeMethod(
@@ -1028,12 +1031,14 @@ void MainWindow::UpdateActions() {
  */
 void MainWindow::UpdateProgrammerPanel() {
     const LeonardoPort* port = SelectedPort();
-    install_button_->setText(tr("Install firmware v%1…").arg(kVersion));
+    install_button_->setText(
+        tr("Install firmware v%1…").arg(QString::fromLatin1(kVersion)));
     install_button_->setDefault(false);
     if (port == nullptr) {
         programmer_status_->setText(StatusText(
             kGray, tr("Connect the programmer (Arduino Leonardo) by USB.")));
-        firmware_label_->setText(tr("Bundled firmware: v%1").arg(kVersion));
+        firmware_label_->setText(
+            tr("Bundled firmware: v%1").arg(QString::fromLatin1(kVersion)));
         return;
     }
     if (port->bootloader) {
@@ -1059,8 +1064,8 @@ void MainWindow::UpdateProgrammerPanel() {
             firmware_label_->setText(
                 tr("Firmware %1 (protocol %2) is up to date.")
                     .arg(running, QString::number(kProtocolVersion)));
-            install_button_->setText(
-                tr("Reinstall firmware v%1…").arg(kVersion));
+            install_button_->setText(tr("Reinstall firmware v%1…")
+                                         .arg(QString::fromLatin1(kVersion)));
             break;
         case FirmwareState::kDifferentVersion:
             programmer_status_->setText(StatusText(
@@ -1078,7 +1083,7 @@ void MainWindow::UpdateProgrammerPanel() {
                 tr("The Leonardo on %1 runs other firmware.").arg(port->name)));
             firmware_label_->setText(
                 tr("Install the programmer firmware v%1 to use it.")
-                    .arg(kVersion));
+                    .arg(QString::fromLatin1(kVersion)));
             install_button_->setDefault(true);
             break;
         case FirmwareState::kPortError:
@@ -1106,10 +1111,10 @@ void MainWindow::UpdateDevicePanel() {
         idcode_label_->setText(QStringLiteral("0x") + idcode_);
     }
     if (socket == Device::kUnknown || document_.empty()) {
-        match_label_->setText(
-            idcode_.isEmpty() || socket != Device::kUnknown
-                ? QString()
-                : tr("Seat an ATF1502AS or ATF1504AS with JTAG enabled."));
+        match_label_->setText(idcode_.isEmpty() || socket != Device::kUnknown
+                                  ? QString()
+                                  : tr("Connect one JTAG-enabled ATF1502AS, "
+                                       "ATF1504AS or ATF1508AS."));
     } else if (socket == document_.device()) {
         match_label_->setText(
             StatusText(kGreen, tr("Matches the JEDEC file.")));
@@ -1134,12 +1139,11 @@ void MainWindow::UpdateDocumentPanel() {
             continue;
         }
         Region region = static_cast<Region>(i);
-        bool block_cd = region == Region::kProductTermsC ||
-                        region == Region::kProductTermsD;
-        bool shown = !(block_cd && document_.device() == Device::kAtf1502as);
+        const RegionUsage& usage = document_.usage()[i];
+        bool shown = database ? (usage.total != 0 || region == Region::kPadding)
+                              : region != Region::kProductTerms;
         legend_boxes_[i]->setHidden(!shown);
         legend_counts_[i]->setHidden(!shown);
-        const RegionUsage& usage = document_.usage()[i];
         legend_counts_[i]->setText(database == nullptr ||
                                            region == Region::kPadding
                                        ? QString()
@@ -1155,7 +1159,8 @@ void MainWindow::UpdateDocumentPanel() {
             label->setText(QStringLiteral("–"));
             label->setToolTip(QString());
         }
-        setWindowTitle(tr("ATF150x Programmer %1").arg(kVersion));
+        setWindowTitle(
+            tr("ATF150x Programmer %1").arg(QString::fromLatin1(kVersion)));
         return;
     }
     QFileInfo info(document_.path());
@@ -1367,7 +1372,8 @@ void MainWindow::OnUpToDate(const QString& latest, bool interactive) {
     if (interactive) {
         QMessageBox::information(
             this, tr("No update available"),
-            tr("ATF150x Programmer %1 is the latest version.").arg(kVersion));
+            tr("ATF150x Programmer %1 is the latest version.")
+                .arg(QString::fromLatin1(kVersion)));
     }
 }
 
@@ -1421,7 +1427,8 @@ void MainWindow::ShowAbout() {
     QMessageBox::about(
         this, tr("About ATF150x Programmer"),
         tr("<h3>ATF150x Programmer %1</h3>"
-           "<p>Erase, program and verify ATF1502AS and ATF1504AS CPLDs with "
+           "<p>Erase, program and verify ATF1502AS, ATF1504AS and ATF1508AS "
+           "CPLDs with "
            "an Arduino Leonardo based programmer.</p>"
            "<p>Firmware protocol %2 · Qt %3</p>"
            "<p>Licensed under the GNU General Public License v3.0.<br>"

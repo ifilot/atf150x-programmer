@@ -38,7 +38,7 @@ enum class FirmwareState : uint8_t {
 struct ProbeResult {
     QString port;
     FirmwareState state = FirmwareState::kNoResponse;
-    /** HELLO payload, such as "ATF15XX 2 v0.3.0"; empty without a reply. */
+    /** HELLO payload, such as "ATF15XX 2 v0.4.0"; empty without a reply. */
     QString hello;
     /** IDCODE text of the attached CPLD; empty when not read. */
     QString idcode;

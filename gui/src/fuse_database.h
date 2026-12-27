@@ -31,6 +31,7 @@ enum class Region : uint8_t {
     kProductTermsB,
     kProductTermsC,
     kProductTermsD,
+    kProductTerms,  // Aggregate when per-block labels are unavailable.
     kMacrocells,
     kInterconnect,
     kGlobalOe,
@@ -144,6 +145,9 @@ public:
 
 private:
     FuseDatabase() = default;
+
+    /** @brief Uses WinCUPL region boundaries for the ATF1508AS. */
+    void Load1508();
 
     /**
      * @brief Parses one generated JSON resource.

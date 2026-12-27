@@ -8,6 +8,11 @@ ship with the same version.
 
 ## [Unreleased]
 
+- Add experimental ATF1508AS support via external JTAG, including a WinCUPL
+  PLCC-84 fixture, GUI fuse regions, CLI and matching Leonardo firmware.
+- Expand serial frames for 326-bit words. Update host and firmware together
+  to v0.4.0. The framing and command syntax remain protocol version 2.
+
 ## [0.3.0] - 2026-10-15
 
 ### Added
