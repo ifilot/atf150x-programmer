@@ -4,7 +4,7 @@
 #
 # Copies the MinGW runtime DLLs that windeployqt6 does not deploy (for
 # example ICU, zlib, zstd, harfbuzz and freetype of MSYS2's Qt build) into a
-# staged application directory. Run inside an MSYS2 MINGW64 shell.
+# staged application directory. Run inside an MSYS2 UCRT64 shell.
 
 set -euo pipefail
 

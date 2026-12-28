@@ -4,7 +4,7 @@
 #
 # Builds, tests and stages the Windows GUI under dist/ with every DLL it
 # needs, then optionally creates the portable zip and the Inno Setup
-# installer. Run from an MSYS2 MINGW64 shell in the repository root:
+# installer. Run from an MSYS2 UCRT64 shell in the repository root:
 #
 #   gui/packaging/build-dist.sh [--firmware FILE.hex] [--package] [--installer]
 #
