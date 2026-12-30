@@ -18,10 +18,14 @@ enum class Device : uint8_t {
     kUnknown,
     kAtf1502as,
     kAtf1504as,
+    kAtf1508as,
 };
 
 constexpr uint32_t kAtf1502Id = 0x0150203f;
 constexpr uint32_t kAtf1504Id = 0x0150403f;
+constexpr uint32_t kAtf1508Id = 0x0150803f;
+constexpr unsigned int kMaxWordBytes = (326 + 7) / 8;
+constexpr unsigned int kFrameCapacity = 112;
 
 /**
  * @brief Converts a JTAG IDCODE into a supported device selector.
@@ -35,6 +39,9 @@ inline Device DeviceFromId(uint32_t idcode) {
     }
     if (idcode == kAtf1504Id) {
         return Device::kAtf1504as;
+    }
+    if (idcode == kAtf1508Id) {
+        return Device::kAtf1508as;
     }
     return Device::kUnknown;
 }
@@ -52,6 +59,9 @@ inline uint32_t DeviceId(Device device) {
     if (device == Device::kAtf1504as) {
         return kAtf1504Id;
     }
+    if (device == Device::kAtf1508as) {
+        return kAtf1508Id;
+    }
     return 0;
 }
 
@@ -68,6 +78,9 @@ inline const char* DeviceName(Device device) {
     if (device == Device::kAtf1504as) {
         return "ATF1504AS";
     }
+    if (device == Device::kAtf1508as) {
+        return "ATF1508AS";
+    }
     return "unknown device";
 }
 
@@ -77,12 +90,15 @@ inline const char* DeviceName(Device device) {
  * @param[in] device Device selector.
  * @return Fuse count, or zero for Device::kUnknown.
  */
-inline unsigned int FuseCount(Device device) {
+inline uint32_t FuseCount(Device device) {
     if (device == Device::kAtf1502as) {
         return 16808;
     }
     if (device == Device::kAtf1504as) {
         return 34192;
+    }
+    if (device == Device::kAtf1508as) {
+        return 74136;
     }
     return 0;
 }
@@ -93,12 +109,15 @@ inline unsigned int FuseCount(Device device) {
  * @param[in] count QF value from the JEDEC file.
  * @return Matching selector, or Device::kUnknown.
  */
-inline Device DeviceFromFuseCount(unsigned int count) {
+inline Device DeviceFromFuseCount(uint32_t count) {
     if (count == 16808) {
         return Device::kAtf1502as;
     }
     if (count == 34192) {
         return Device::kAtf1504as;
+    }
+    if (count == 74136) {
+        return Device::kAtf1508as;
     }
     return Device::kUnknown;
 }
@@ -109,9 +128,12 @@ inline Device DeviceFromFuseCount(unsigned int count) {
  * @param[in] device Device selector.
  * @return First reserved fuse, or zero for Device::kUnknown.
  */
-inline unsigned int ReservedFuseStart(Device device) {
+inline uint32_t ReservedFuseStart(Device device) {
     if (device == Device::kAtf1502as) {
         return 16802;
+    }
+    if (device == Device::kAtf1508as) {
+        return 74134;
     }
     return device == Device::kAtf1504as ? 34186 : 0;
 }
@@ -122,9 +144,12 @@ inline unsigned int ReservedFuseStart(Device device) {
  * @param[in] device Device selector.
  * @return First JTAG fuse, or zero for Device::kUnknown.
  */
-inline unsigned int JtagFuseStart(Device device) {
+inline uint32_t JtagFuseStart(Device device) {
     if (device == Device::kAtf1502as) {
         return 16782;
+    }
+    if (device == Device::kAtf1508as) {
+        return 74114;
     }
     return device == Device::kAtf1504as ? 34166 : 0;
 }
@@ -135,9 +160,12 @@ inline unsigned int JtagFuseStart(Device device) {
  * @param[in] device Device selector.
  * @return Arming fuse index, or zero for Device::kUnknown.
  */
-inline unsigned int ArmingFuse(Device device) {
+inline uint32_t ArmingFuse(Device device) {
     if (device == Device::kAtf1502as) {
         return 16750;
+    }
+    if (device == Device::kAtf1508as) {
+        return 74082;
     }
     return device == Device::kAtf1504as ? 34134 : 0;
 }
@@ -196,6 +224,10 @@ inline unsigned int WordBits(Device device, unsigned int address) {
     if (device == Device::kAtf1504as &&
         (address < 108 || (address >= 128 && address < 233))) {
         return 166;
+    }
+    if (device == Device::kAtf1508as &&
+        (address < 108 || (address >= 128 && address < 251))) {
+        return 326;
     }
     if (address == 256) {
         return 32;

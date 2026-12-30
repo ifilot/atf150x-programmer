@@ -1,0 +1,34 @@
+/*
+ * ATF1508AS PLCC-84 combinational logic validation design.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (c) 2026 ATF1502 programmer contributors
+ */
+
+Name     ATF1508AS_LOGIC_TEST;
+PartNo   00;
+Date     12/26/2026;
+Revision 01;
+Designer ATF150x programmer contributors;
+Company  None;
+Assembly None;
+Location None;
+Device   f1508ispplcc84;
+
+PROPERTY ATMEL {POWER_RESET = OFF};
+PROPERTY ATMEL {PIN_KEEP = ON};
+PROPERTY ATMEL {PREASSIGN = KEEP};
+
+PIN 12 = A;
+PIN 11 = B;
+
+PIN 4 = AND_OUT;
+PIN 8 = OR_OUT;
+PIN 5 = NAND_OUT;
+PIN 6 = NOR_OUT;
+
+AND_OUT = A & B;
+OR_OUT = A # B;
+NAND_OUT = !(A & B);
+NOR_OUT = !(A # B);
+

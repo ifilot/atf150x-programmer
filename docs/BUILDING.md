@@ -62,12 +62,15 @@ test if an interpreter is present. It is not needed to run the CLI.
 ## Desktop application
 
 The GUI is built with MSYS2 MinGW-w64 and Qt 6. Install
-[MSYS2](https://www.msys2.org/) and, in a **MSYS2 MINGW64** shell:
+[MSYS2](https://www.msys2.org/) and run these commands in the **MSYS2 UCRT64** shell.
 
 ```sh
-pacman -S --needed mingw-w64-x86_64-{cmake,gcc,ninja,qt6-base,qt6-serialport,qt6-tools} file
+pacman -S --needed mingw-w64-ucrt-x86_64-{cmake,gcc,ninja,qt6-base,qt6-serialport} file
 gui/packaging/build-dist.sh --package --installer
 ```
+
+If you previously built with MINGW64, pass `--build-dir build-gui-ucrt64` to
+the script to avoid reusing the old CMake cache.
 
 The script compiles the Leonardo firmware with `arduino-cli` when it is on
 `PATH` (otherwise pass `--firmware atf1502_programmer.ino.hex`), downloads the

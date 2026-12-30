@@ -17,6 +17,8 @@ exe = sys.argv[1]
 widths1502 = {**{r: 86 for r in range(108)}, **{r: 86 for r in range(128, 229)}, 256: 32, 512: 4, 768: 16}
 widths1504 = {**{r: 166 for r in range(108)}, **{r: 166 for r in range(128, 233)}, 256: 32, 512: 4, 768: 16}
 
+widths1508 = {**{r: 326 for r in range(108)}, **{r: 326 for r in range(128, 251)}, 256: 32, 512: 4, 768: 16}
+
 ## @brief Builds the erased physical-word image used by the PTY model.
 # @return Mapping of row addresses to uppercase little-endian hex byte strings.
 def blank(widths):
@@ -34,8 +36,11 @@ def run(action, jed, fault=None, device='ATF1502AS'):
     master, slave = pty.openpty()
     port = os.ttyname(slave)
     commands, errors = [], []
-    widths = widths1502 if device == 'ATF1502AS' else widths1504
-    idcode = '0150203F' if device == 'ATF1502AS' else '0150403F'
+    widths, idcode = {
+        'ATF1502AS': (widths1502, '0150203F'),
+        'ATF1504AS': (widths1504, '0150403F'),
+        'ATF1508AS': (widths1508, '0150803F'),
+    }[device]
     memory = blank(widths)
     stopped = threading.Event()
     activated = False
@@ -66,7 +71,7 @@ def run(action, jed, fault=None, device='ATF1502AS'):
                     seq, cmd = body.decode().split(' ', 1)
                     commands.append(cmd)
                     result = 'OK'
-                    if cmd == 'HELLO': result += ' ATF15XX 2 v0.3.0'
+                    if cmd == 'HELLO': result += ' ATF15XX 2 v0.4.0'
                     elif cmd == 'ID': result += ' ' + ('0150403F' if fault == 'id' else idcode)
                     elif cmd.startswith('BEGIN '):
                         assert cmd == 'BEGIN ' + idcode
@@ -163,6 +168,24 @@ with tempfile.TemporaryDirectory() as tmp:
     assert result.returncode == 0, result.stderr
     assert activated and commands[-1] == 'END'
     assert sum(c.startswith('WRITE ') for c in commands) == 217
+    jed8 = pathlib.Path(__file__).resolve().parents[1]/'examples/logic_test/atf1508as-plcc84.jed'
+    result, commands, activated = run('flash', jed8, device='ATF1508AS')
+    assert result.returncode == 0, result.stderr
+    assert activated and commands[-1] == 'END'
+    assert sum(c.startswith('WRITE ') for c in commands) == 235
+    assert sum(c.startswith('READ ') for c in commands) == 469
+    result, commands, _ = run('flash', jed8, device='ATF1504AS')
+    assert result.returncode != 0 and 'ERASE' not in commands
+    assert not any(c.startswith('BEGIN ') for c in commands)
+    result, commands, _ = run('erase', jed8, device='ATF1508AS')
+    assert result.returncode == 0 and sum(c.startswith('READ ') for c in commands) == 234
+    jed8_blank = pathlib.Path(tmp)/'blank1508.jed'
+    checksum8 = (9266 * 255 + 63) & 65535
+    jed8_blank.write_bytes(f'\x02test*QF74136*F1*L74134 00*C{checksum8:04X}*\x030000'.encode())
+    result, commands, _ = run('verify', jed8_blank, device='ATF1508AS')
+    assert result.returncode == 0, result.stderr
+    assert sum(c.startswith('READ ') for c in commands) == 234
+    assert 'ERASE' not in commands and not any(c.startswith('WRITE ') for c in commands)
     # A malformed file must be rejected before the port is opened.
     jed.write_text('invalid')
     result = subprocess.run([exe,'flash',str(jed),'--port','nonexistent'],capture_output=True,text=True)

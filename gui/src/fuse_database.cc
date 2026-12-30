@@ -90,6 +90,8 @@ QString RegionName(Region region) {
             return QStringLiteral("Product terms, block C");
         case Region::kProductTermsD:
             return QStringLiteral("Product terms, block D");
+        case Region::kProductTerms:
+            return QStringLiteral("Product terms");
         case Region::kMacrocells:
             return QStringLiteral("Macrocell configuration");
         case Region::kInterconnect:
@@ -121,6 +123,8 @@ QColor RegionColor(Region region) {
             return QColor(0x4f, 0x46, 0xe5);
         case Region::kProductTermsD:
             return QColor(0x02, 0x84, 0xc7);
+        case Region::kProductTerms:
+            return QColor(0x25, 0x63, 0xeb);
         case Region::kMacrocells:
             return QColor(0xea, 0x58, 0x0c);
         case Region::kInterconnect:
@@ -151,12 +155,42 @@ const FuseDatabase* FuseDatabase::ForDevice(Device device) {
     std::unique_ptr<FuseDatabase> database(new FuseDatabase());
     QString path = QStringLiteral(":/fusemap/%1.json")
                        .arg(QString::fromLatin1(DeviceName(device)).toLower());
-    if (device == Device::kUnknown || !database->Load(path)) {
+    if (device == Device::kAtf1508as) {
+        database->Load1508();
+    } else if (device == Device::kUnknown || !database->Load(path)) {
         database.reset();
     }
     const FuseDatabase* result = database.get();
     cache[device] = std::move(database);
     return result;
+}
+
+// The pinned database has no ATF1508AS pin or signal names. The WinCUPL
+// PLCC-84 example identifies the major regions. Use JEDEC order for groups,
+// without assigning them hardware macrocell or package pin numbers.
+void FuseDatabase::Load1508() {
+    constexpr Device device = Device::kAtf1508as;
+    source_ = QStringLiteral("WinCUPL ATF1508AS fitter 1.8.7.8");
+    regions_.assign(FuseCount(device), Region::kReserved);
+    auto fill = [this](unsigned int first, unsigned int end, Region region) {
+        std::fill(regions_.begin() + first, regions_.begin() + end, region);
+    };
+    fill(0, 61440, Region::kProductTerms);
+    fill(61440, 65280, Region::kMacrocells);
+    fill(65280, 73920, Region::kInterconnect);
+    fill(73920, 74082, Region::kGlobalOe);
+    fill(74082, 74118, Region::kConfiguration);
+    fill(74118, 74134, Region::kUserSignature);
+    labels_[ArmingFuse(device)] = QStringLiteral("arming_switch");
+    for (unsigned int first = 0; first < 61440; first += 96) {
+        unsigned int group = first / (5 * 96);
+        QString owner = QStringLiteral("Group %1").arg(group + 1);
+        if (first % (5 * 96) == 0) {
+            macrocells_.append(owner);
+        }
+        product_terms_.push_back({first, first + 96, -1, owner,
+                                  QStringLiteral("PT offset %1").arg(first)});
+    }
 }
 
 /**
@@ -276,6 +310,11 @@ QString FuseDatabase::Describe(unsigned int fuse) const {
         return QString();
     }
     if (const ProductTerm* term = FindProductTerm(fuse)) {
+        if (term->block < 0) {
+            return QStringLiteral("%1 · %2 · bit %3")
+                .arg(term->macrocell, term->name)
+                .arg(fuse - term->first);
+        }
         QString pin = macrocell_pins_.count(term->macrocell)
                           ? macrocell_pins_.at(term->macrocell)
                           : QString();

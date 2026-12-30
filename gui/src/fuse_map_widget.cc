@@ -195,7 +195,9 @@ void FuseMapWidget::BuildLayout() {
     add_section(0x080, 0x100,
                 device_ == Device::kAtf1502as
                     ? QStringLiteral("Logic rows 0x080–0x0E4")
-                    : QStringLiteral("Logic rows 0x080–0x0E8"),
+                : device_ == Device::kAtf1504as
+                    ? QStringLiteral("Logic rows 0x080–0x0E8")
+                    : QStringLiteral("Logic rows 0x080–0x0FA"),
                 1);
     add_section(0x100, 0x101, QStringLiteral("Config"), kSpecialRowWidth);
     add_section(0x200, 0x201, QStringLiteral("JTAG"), kSpecialRowWidth);

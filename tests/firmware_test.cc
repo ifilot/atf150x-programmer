@@ -133,7 +133,7 @@ void ExpectReleased() {
 int main() {
     setup();
     ExpectReleased();
-    ExpectResponse("HELLO", "OK ATF15XX 2 v0.3.0");
+    ExpectResponse("HELLO", "OK ATF15XX 2 v0.4.0");
     ExpectResponse("ID", "OK 0150203F");
     ExpectReleased();
     ExpectResponse("ERASE", "ERR SESSION");
@@ -193,6 +193,32 @@ int main() {
     ExpectResponse("WRITE 0 000000000000000000000000000000000000000000", "OK");
     ExpectResponse("READ 0", "OK 000000000000000000000000000000000000000000");
     ExpectResponse("END", "OK");
+    ExpectReleased();
+    tap.device = atf::Device::kAtf1508as;
+    ExpectResponse("ID", "OK 0150803F");
+    ExpectResponse("BEGIN 0150403F", "ERR DEVICE");
+    ExpectReleased();
+    ExpectResponse("BEGIN 0150803F", "OK");
+    ExpectResponse("ERASE", "OK");
+    std::string wide = std::string(80, 'A') + "3F";
+    // The full sequence and 41-byte payload exceed the old line limit.
+    Serial.incoming = MakePacket("65535 WRITE 0FA " + wide);
+    Serial.outgoing.clear();
+    loop();
+    ATF_CHECK(tap.memory.at(250).size() == 41);
+    Serial.incoming = MakePacket("65535 READ 0FA");
+    Serial.outgoing.clear();
+    loop();
+    auto response = MakePacket("65535 OK " + wide);
+    response.insert(response.size() - 1, "\r");
+    ATF_CHECK(Serial.outgoing == response);
+    ExpectResponse("READ FB", "ERR ADDRESS");
+    ExpectReleased();
+    ExpectResponse("BEGIN 0150803F", "OK");
+    ExpectResponse("WRITE 0 " + std::string(80, '0') + "40", "ERR PROTECTED");
+    ExpectReleased();
+    ExpectResponse("BEGIN 0150803F", "OK");
+    ExpectResponse("WRITE 200 07", "ERR PROTECTED");
     ExpectReleased();
     std::cout << "Firmware protocol tests passed\n";
     return 0;

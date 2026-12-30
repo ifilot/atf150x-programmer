@@ -56,7 +56,7 @@ void Report(const ProgressCallback& progress, Stage stage, unsigned int done,
 Status ProgramImage(Connection& connection, const Image& image,
                     const ProgressCallback& progress) {
     Image staged = image;
-    // Both supported devices map their arming switch to row 0x100 bit 31.
+    // All supported devices map their arming switch to row 0x100 bit 31.
     staged.at(256)[3] |= 0x80;
     unsigned int total = static_cast<unsigned int>(staged.size());
     unsigned int count = 0;
@@ -160,6 +160,9 @@ Device DeviceFromIdText(const std::string& idcode) {
     }
     if (idcode == "0150403F") {
         return Device::kAtf1504as;
+    }
+    if (idcode == "0150803F") {
+        return Device::kAtf1508as;
     }
     return Device::kUnknown;
 }

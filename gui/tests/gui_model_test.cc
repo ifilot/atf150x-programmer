@@ -27,7 +27,10 @@ void CheckDatabase(atf::Device device) {
     ATF_CHECK(database->fuse_count() == atf::FuseCount(device));
     ATF_CHECK(database->product_terms().size() ==
               5u * static_cast<unsigned int>(database->macrocells().size()));
-    unsigned int blocks = device == atf::Device::kAtf1502as ? 2 : 4;
+    bool aggregate = device == atf::Device::kAtf1508as;
+    unsigned int blocks = aggregate                           ? 8
+                          : device == atf::Device::kAtf1502as ? 2
+                                                              : 4;
     ATF_CHECK(database->macrocells().size() == static_cast<int>(16 * blocks));
 
     unsigned int next = 0;
@@ -39,7 +42,8 @@ void CheckDatabase(atf::Device device) {
     }
     for (unsigned int fuse = 0; fuse < database->fuse_count(); ++fuse) {
         Region region = database->RegionOf(fuse);
-        bool pterm = static_cast<unsigned int>(region) < blocks;
+        bool pterm = aggregate ? region == Region::kProductTerms
+                               : static_cast<unsigned int>(region) < blocks;
         ATF_CHECK(pterm == (fuse < next));
         ATF_CHECK(region != Region::kPadding);
         ATF_CHECK(!database->Describe(fuse).isEmpty());
@@ -96,6 +100,9 @@ void CheckExample(const char* path, atf::Device device, uint16_t checksum) {
 int main() {
     CheckDatabase(atf::Device::kAtf1502as);
     CheckDatabase(atf::Device::kAtf1504as);
+    CheckDatabase(atf::Device::kAtf1508as);
+    CheckExample("examples/logic_test/atf1508as-plcc84.jed",
+                 atf::Device::kAtf1508as, 0x5beb);
     ATF_CHECK(atf::gui::FuseDatabase::ForDevice(atf::Device::kUnknown) ==
               nullptr);
     CheckExample("examples/logic_test/atf1502as-plcc44.jed",

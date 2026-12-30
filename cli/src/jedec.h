@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief Validated ATF1502AS/ATF1504AS JEDEC and fuse-map interfaces.
+ * @brief Validated ATF1502AS/ATF1504AS/ATF1508AS JEDEC and fuse-map interfaces.
  */
 #ifndef ATF150X_PROGRAMMER_CLI_SRC_JEDEC_H_
 #define ATF150X_PROGRAMMER_CLI_SRC_JEDEC_H_
@@ -30,7 +30,7 @@ struct JedecFile {
 };
 
 /**
- * @brief Parses and validates an ATF1502AS or ATF1504AS JEDEC file.
+ * @brief Parses and validates an ATF1502AS, ATF1504AS or ATF1508AS JEDEC file.
  *
  * Accepts sparse fuse records and checks the complete resulting map. Rejects
  * unsupported fuse counts, locking options and nonzero reserved fuses.

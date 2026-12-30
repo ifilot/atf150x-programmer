@@ -68,8 +68,8 @@ public:
     /**
      * @brief Reads one bounded newline-terminated response.
      *
-     * Open() must have succeeded. The line may contain at most 95 non-CR bytes.
-     * The overall receive deadline is three seconds.
+     * Open() must have succeeded. The line may contain at most 111 non-CR
+     * bytes. The overall receive deadline is three seconds.
      *
      * @param[out] text Non-null destination without CR/LF; unchanged on
      * failure.
@@ -86,7 +86,7 @@ private:
 /**
  * @brief Returns the HELLO payload of firmware matching this host build.
  *
- * @return Text such as "ATF15XX 2 v0.3.0".
+ * @return Text such as "ATF15XX 2 v0.4.0".
  */
 std::string ExpectedHello();
 
@@ -121,7 +121,7 @@ public:
      *
      * @param[in] port COM port name on Windows or device path on Linux.
      * @param[out] hello Non-null destination for the HELLO payload, such as
-     * "ATF15XX 2 v0.3.0"; unchanged on failure.
+     * "ATF15XX 2 v0.4.0"; unchanged on failure.
      * @return Success or a transport/framing error.
      */
     Status Connect(const std::string& port, std::string* hello);

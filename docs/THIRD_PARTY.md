@@ -1,6 +1,6 @@
 # Third-party attribution
 
-The ATF1502AS and ATF1504AS fuse permutations and programming algorithm are
+The ATF1502AS, ATF1504AS and ATF1508AS fuse permutations and programming algorithm are
 adapted from
 [Project Bureau](https://github.com/whitequark/prjbureau), an open-source reverse
 engineering project by whitequark. The relevant source snapshot is commit
@@ -12,9 +12,9 @@ engineering project by whitequark. The relevant source snapshot is commit
 - [Programming options and ordering](https://github.com/whitequark/prjbureau/blob/8b8a97122ec238b6a09868a4bc7def20acef798c/docs/options/program.rst)
 
 Adapted portions are in `cli/src/jedec.cc`, `cli/src/programmer.cc`,
-`firmware/atf1502_programmer/jtag.h`, `protocol.h`, and the tests. The GUI's
+`firmware/atf1502_programmer/jtag.h`, `protocol.h`, and the tests. The GUI's ATF1502AS and ATF1504AS
 fuse-region descriptions in `gui/resources/fusemap/` are generated from the
-configuration fuse database above by `gui/tools/generate_fusemap.py`. The upstream
+configuration fuse database above by `gui/tools/generate_fusemap.py`. The ATF1508AS region boundaries come from WinCUPL fitter output. The upstream
 license notice is retained verbatim below for the upstream portions. The
 combined software and project modifications are distributed under
 `GPL-3.0-only`; see [LICENSE](../LICENSE). This does not replace the original

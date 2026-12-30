@@ -44,7 +44,9 @@ if(BUILD_TESTING)
     examples/logic_test/atf1502as-plcc44.jed)
   add_test(NAME example_atf1504 COMMAND atfprog inspect
     examples/logic_test/atf1504as-plcc44.jed)
-  set_tests_properties(example_atf1502 example_atf1504 PROPERTIES
+  add_test(NAME example_atf1508 COMMAND atfprog inspect
+    examples/logic_test/atf1508as-plcc84.jed)
+  set_tests_properties(example_atf1502 example_atf1504 example_atf1508 PROPERTIES
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
   add_executable(atf_tests tests/core_test.cc)
   target_link_libraries(atf_tests PRIVATE atf_jedec)

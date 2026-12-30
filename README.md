@@ -4,7 +4,7 @@
 [![Version](https://img.shields.io/github/v/tag/ifilot/atf150x-programmer?label=version)](https://github.com/ifilot/atf150x-programmer/releases)
 [![License: GPL v3](https://img.shields.io/github/license/ifilot/atf150x-programmer)](LICENSE)
 
-Program **ATF1502AS** and **ATF1504AS** chips with an Arduino Leonardo and a
+Program **ATF1502AS**, **ATF1504AS** and **ATF1508AS** chips with an Arduino Leonardo and a
 small open-source adapter board, instead of the expensive ATDH1150USB
 programmer and its vendor software.
 
@@ -29,7 +29,8 @@ file into the chip and checks that it arrived correctly.
 
 - **The adapter board** from [`pcb/atf150X-programmer`](pcb/atf150X-programmer),
   fitted on an **Arduino Leonardo**.
-- **A 5 V ATF1502AS or ATF1504AS** in the PLCC-44 socket, with JTAG enabled.
+- **A 5 V ATF1502AS or ATF1504AS** in the PLCC-44 socket, or a **5 V ATF1508AS**
+  on an external target connected through rev2 J1. Enable JTAG on the chip.
 - **A `.jed` file** for your design, for example made with WinCUPL.
 - **A USB cable** and a Windows PC for the desktop application, or Windows or
   Linux for the command line.
@@ -37,13 +38,38 @@ file into the chip and checks that it arrived correctly.
 Not supported: ATF1502ASV/BE and other low-voltage variants, other chip sizes,
 several chips in one chain, and chips whose JTAG port has been switched off.
 
+### ATF1508AS on rev2 J1
+
+ATF1508AS support needs v0.4.0 or newer of both the host software and the
+Leonardo firmware.
+
+Leave the PLCC-44 socket empty. The [ATF1508AS packages](https://onlinedocs.microchip.com/oxy/GUID-F1454631-FFF9-4807-A296-41526776DBA8-en-US-1/GUID-DDCDDB04-94DA-44E4-AB94-548EDFEC3B45.html)
+require a separate target board. Connect with power off. Check the custom J1
+pinout against the target before plugging in the unkeyed ribbon cable.
+Pin 2 is connected directly to the Leonardo's 5 V rail. Leave that conductor
+disconnected for a separately powered 5 V target and connect common ground.
+
+| J1 pad | Signal | PLCC-84 target |
+| --- | --- | --- |
+| 1 | TDI | 14 |
+| 2 | +5 V | Target supply if powered by shield |
+| 3 | TMS | 23 |
+| 4 | TDO | 71 |
+| 5 | TCK | 62 |
+| 6 | GND | Common ground |
+
+Run **Identify** first and check for `0x0150803F`. Use a JEDEC file fitted for
+the actual package and board. [Example and pin assignments](examples/logic_test/README.md).
+The GUI groups product terms by JEDEC offset because detailed ATF1508AS
+signal and package labels are unavailable.
+
 ## Download
 
-| What | Download (v0.3.0) |
+| What | Download (v0.4.0) |
 | --- | --- |
-| **Desktop application for Windows** (recommended) | [Installer](https://github.com/ifilot/atf150x-programmer/releases/download/v0.3.0/atf150x-programmer-v0.3.0-windows-x86_64-setup.exe) · [Portable zip](https://github.com/ifilot/atf150x-programmer/releases/download/v0.3.0/atf150x-programmer-v0.3.0-windows-x86_64.zip) |
-| Command-line tool | [Windows](https://github.com/ifilot/atf150x-programmer/releases/download/v0.3.0/atfprog-v0.3.0-windows-x86_64.zip) · [Linux](https://github.com/ifilot/atf150x-programmer/releases/download/v0.3.0/atfprog-v0.3.0-linux-x86_64.tar.gz) |
-| Arduino Leonardo firmware | [Firmware](https://github.com/ifilot/atf150x-programmer/releases/download/v0.3.0/atf1502-leonardo-firmware-v0.3.0.zip) (already included with the desktop application) |
+| **Desktop application for Windows** (recommended) | [Installer](https://github.com/ifilot/atf150x-programmer/releases/download/v0.4.0/atf150x-programmer-v0.4.0-windows-x86_64-setup.exe) · [Portable zip](https://github.com/ifilot/atf150x-programmer/releases/download/v0.4.0/atf150x-programmer-v0.4.0-windows-x86_64.zip) |
+| Command-line tool | [Windows](https://github.com/ifilot/atf150x-programmer/releases/download/v0.4.0/atfprog-v0.4.0-windows-x86_64.zip) · [Linux](https://github.com/ifilot/atf150x-programmer/releases/download/v0.4.0/atfprog-v0.4.0-linux-x86_64.tar.gz) |
+| Arduino Leonardo firmware | [Firmware](https://github.com/ifilot/atf150x-programmer/releases/download/v0.4.0/atf1502-leonardo-firmware-v0.4.0.zip) (already included with the desktop application) |
 
 Newer versions and checksums are on the [latest release
 page](https://github.com/ifilot/atf150x-programmer/releases/latest).
@@ -115,7 +141,7 @@ the operation failed.
   button.
 - **The chip reads as all zeros or all ones.** Check that the chip is seated the
   right way round, the board is assembled correctly and the chip is a 5 V
-  ATF1502AS/ATF1504AS. A chip with JTAG switched off cannot be recovered with
+  ATF1502AS, ATF1504AS or ATF1508AS. A chip with JTAG switched off cannot be recovered with
   this programmer.
 - **Linux: permission denied on `/dev/ttyACM0`.** Add your user to the serial
   group (usually `dialout`), then log out and in again.
@@ -147,7 +173,7 @@ the operation failed.
 The board uses ordinary GPIO pins, not the Leonardo's SPI header. Its `5V1` pin
 supplies the `+5V` net. The firmware leaves the JTAG pins as inputs between
 sessions and does not switch the chip's power. ATF1502AS reports IDCODE
-`0x0150203F`; ATF1504AS reports `0x0150403F`.
+`0x0150203F`; ATF1504AS reports `0x0150403F`. ATF1508AS reports `0x0150803F`.
 
 </details>
 

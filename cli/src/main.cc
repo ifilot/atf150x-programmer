@@ -50,7 +50,8 @@ void PrintProgress(Stage stage, unsigned int done, unsigned int total) {
  * @brief Writes command syntax and erase behavior to stdout.
  */
 void PrintUsage() {
-    std::cout << "ATF1502AS/ATF1504AS programmer v" << kVersion << "\n"
+    std::cout << "ATF1502AS/ATF1504AS/ATF1508AS programmer v" << kVersion
+              << "\n"
               << "  atfprog inspect FILE.jed\n"
               << "  atfprog scan --port PORT\n"
               << "  atfprog erase --port PORT\n"

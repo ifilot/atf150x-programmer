@@ -151,7 +151,8 @@ Status ReadOptions(const std::vector<std::string>& records,
             Device device = DeviceFromFuseCount(count);
             if (have_fuse_count || device == Device::kUnknown) {
                 return Status(
-                    "Expected exactly one supported QF value (16808 or 34192)");
+                    "Expected exactly one supported QF value (16808, 34192 or "
+                    "74136)");
             }
             have_fuse_count = true;
             output->device = device;
@@ -311,7 +312,7 @@ Status ParseJedec(const std::string& text, JedecFile* output) {
 bool FuseLocation(Device device, unsigned int fuse, unsigned int* row,
                   unsigned int* column) {
     // Project Bureau maps the two logic banks, routing, configuration and UES.
-    // The six trailing reserved JEDEC fuses have no physical coordinates.
+    // The trailing reserved JEDEC fuses have no physical coordinates.
     if (fuse >= ReservedFuseStart(device)) {
         return false;
     }
@@ -345,27 +346,32 @@ bool FuseLocation(Device device, unsigned int fuse, unsigned int* row,
             c = 15 - (i - 16786);
         }
     } else {
-        if (i < 15360) {
-            r = 12 + i % 96;
-            c = 165 - i / 96;
-        } else if (i < 30720) {
-            r = 128 + (i - 15360) % 96;
-            c = 165 - (i - 15360) / 96;
-        } else if (i < 32640) {
-            r = (i - 30720) / 160;
-            c = 165 - (i - 30720) % 160;
-        } else if (i < 34134) {
-            r = 224 + (i - 32640) % 9;
-            c = 165 - (i - 32640) / 9;
-        } else if (i < 34166) {
+        // The larger devices share a layout. Each logic row has six
+        // low padding bits, while the interconnect rows use every bit.
+        const unsigned int width = WordBits(device, 0);
+        const unsigned int logic = width - 6;
+        const unsigned int bank = 96 * logic;
+        const unsigned int routing = 2 * bank + 12 * logic;
+        const unsigned int config = ArmingFuse(device);
+        const unsigned int rows = (config - routing) / width;
+        if (i < 2 * bank) {
+            r = (i < bank ? 12 : 128) + i % 96;
+            c = width - 1 - (i % bank) / 96;
+        } else if (i < routing) {
+            r = (i - 2 * bank) / logic;
+            c = width - 1 - (i - 2 * bank) % logic;
+        } else if (i < config) {
+            r = 224 + (i - routing) % rows;
+            c = width - 1 - (i - routing) / rows;
+        } else if (i < config + 32) {
             r = 256;
-            c = 31 - (i - 34134);
-        } else if (i < 34170) {
+            c = 31 - (i - config);
+        } else if (i < config + 36) {
             r = 512;
-            c = 3 - (i - 34166);
+            c = 3 - (i - config - 32);
         } else {
             r = 768;
-            c = 15 - (i - 34170);
+            c = 15 - (i - config - 36);
         }
     }
     *row = r;
