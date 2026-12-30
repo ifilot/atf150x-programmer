@@ -40,9 +40,8 @@ several chips in one chain, and chips whose JTAG port has been switched off.
 
 ### ATF1508AS on rev2 J1
 
-ATF1508AS support is experimental. Use matching v0.4.0 host software and
-Leonardo firmware built from this tree. The v0.3.0 downloads below support
-only ATF1502AS and ATF1504AS. See [build instructions](docs/BUILDING.md).
+ATF1508AS support needs v0.4.0 or newer of both the host software and the
+Leonardo firmware.
 
 Leave the PLCC-44 socket empty. The [ATF1508AS packages](https://onlinedocs.microchip.com/oxy/GUID-F1454631-FFF9-4807-A296-41526776DBA8-en-US-1/GUID-DDCDDB04-94DA-44E4-AB94-548EDFEC3B45.html)
 require a separate target board. Connect with power off. Check the custom J1
@@ -62,15 +61,15 @@ disconnected for a separately powered 5 V target and connect common ground.
 Run **Identify** first and check for `0x0150803F`. Use a JEDEC file fitted for
 the actual package and board. [Example and pin assignments](examples/logic_test/README.md).
 The GUI groups product terms by JEDEC offset because detailed ATF1508AS
-signal and package labels are unavailable. Physical programming is unverified.
+signal and package labels are unavailable.
 
 ## Download
 
-| What | Download (v0.3.0) |
+| What | Download (v0.4.0) |
 | --- | --- |
-| **Desktop application for Windows** (recommended) | [Installer](https://github.com/ifilot/atf150x-programmer/releases/download/v0.3.0/atf150x-programmer-v0.3.0-windows-x86_64-setup.exe) · [Portable zip](https://github.com/ifilot/atf150x-programmer/releases/download/v0.3.0/atf150x-programmer-v0.3.0-windows-x86_64.zip) |
-| Command-line tool | [Windows](https://github.com/ifilot/atf150x-programmer/releases/download/v0.3.0/atfprog-v0.3.0-windows-x86_64.zip) · [Linux](https://github.com/ifilot/atf150x-programmer/releases/download/v0.3.0/atfprog-v0.3.0-linux-x86_64.tar.gz) |
-| Arduino Leonardo firmware | [Firmware](https://github.com/ifilot/atf150x-programmer/releases/download/v0.3.0/atf1502-leonardo-firmware-v0.3.0.zip) (already included with the desktop application) |
+| **Desktop application for Windows** (recommended) | [Installer](https://github.com/ifilot/atf150x-programmer/releases/download/v0.4.0/atf150x-programmer-v0.4.0-windows-x86_64-setup.exe) · [Portable zip](https://github.com/ifilot/atf150x-programmer/releases/download/v0.4.0/atf150x-programmer-v0.4.0-windows-x86_64.zip) |
+| Command-line tool | [Windows](https://github.com/ifilot/atf150x-programmer/releases/download/v0.4.0/atfprog-v0.4.0-windows-x86_64.zip) · [Linux](https://github.com/ifilot/atf150x-programmer/releases/download/v0.4.0/atfprog-v0.4.0-linux-x86_64.tar.gz) |
+| Arduino Leonardo firmware | [Firmware](https://github.com/ifilot/atf150x-programmer/releases/download/v0.4.0/atf1502-leonardo-firmware-v0.4.0.zip) (already included with the desktop application) |
 
 Newer versions and checksums are on the [latest release
 page](https://github.com/ifilot/atf150x-programmer/releases/latest).

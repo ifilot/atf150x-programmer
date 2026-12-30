@@ -8,13 +8,31 @@ ship with the same version.
 
 ## [Unreleased]
 
-- Add experimental ATF1508AS support via external JTAG, including a WinCUPL
-  PLCC-84 fixture, GUI fuse regions, CLI and matching Leonardo firmware.
-- Expand serial frames for 326-bit words. Update host and firmware together
-  to v0.4.0. The framing and command syntax remain protocol version 2.
-- Fix the automatic bootloader reset during firmware installation on Windows.
-  If the bootloader still does not appear, the application asks for a press of
-  the reset button and keeps waiting. Installation errors are clearer.
+## [0.4.0] - 2026-12-30
+
+### Added
+
+- ATF1508AS support in the CLI, GUI and Leonardo firmware through an external
+  5 V target on the JTAG header, confirmed on a physical chip. Includes GUI
+  fuse regions and a WinCUPL PLCC-84 logic-test example.
+- A six-pin JTAG header (J1) on the rev2 Leonardo shield, with updated
+  fabrication files.
+- A 3D-printable enclosure for the Leonardo and rev2 shield. The fit has not
+  been tested; see `enclosure/README.md` before printing.
+
+### Changed
+
+- Serial frames are larger, to fit 326-bit words. Host software and firmware
+  must be updated together to v0.4.0. The framing and command syntax remain
+  protocol version 2.
+- Windows builds use the MSYS2 UCRT64 environment instead of MINGW64.
+
+### Fixed
+
+- Firmware installation on Windows now starts the Leonardo bootloader
+  automatically. If the bootloader still does not appear, the application asks
+  for a press of the reset button and keeps waiting.
+- Firmware installation errors no longer say that the bootloader is protected.
 
 ## [0.3.0] - 2026-10-15
 
@@ -67,7 +85,8 @@ ship with the same version.
 - Physical validation using an Arduino Leonardo and ATF1502AS, including
   verification after a power cycle.
 
-[Unreleased]: https://github.com/ifilot/atf150x-programmer/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ifilot/atf150x-programmer/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/ifilot/atf150x-programmer/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ifilot/atf150x-programmer/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ifilot/atf150x-programmer/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ifilot/atf150x-programmer/releases/tag/v0.1.0
