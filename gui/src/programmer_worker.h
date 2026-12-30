@@ -95,9 +95,10 @@ public:
     /**
      * @brief Installs Leonardo firmware through the Caterina bootloader.
      *
-     * Resets a sketch port into its bootloader with a 1200-baud touch,
-     * programs and verifies the image with AVRDUDE, then waits for the
-     * sketch port to return. Emits FirmwareFinished().
+     * Resets a sketch port into its bootloader with a 1200-baud touch, asking
+     * for a manual reset if the bootloader does not appear. Programs and
+     * verifies the image with AVRDUDE, then waits for the sketch port to
+     * return. Emits FirmwareFinished().
      *
      * @param[in] port Sketch or bootloader port of the programmer.
      * @param[in] hex Intel HEX application image.

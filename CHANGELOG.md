@@ -12,6 +12,9 @@ ship with the same version.
   PLCC-84 fixture, GUI fuse regions, CLI and matching Leonardo firmware.
 - Expand serial frames for 326-bit words. Update host and firmware together
   to v0.4.0. The framing and command syntax remain protocol version 2.
+- Fix the automatic bootloader reset during firmware installation on Windows.
+  If the bootloader still does not appear, the application asks for a press of
+  the reset button and keeps waiting. Installation errors are clearer.
 
 ## [0.3.0] - 2026-10-15
 

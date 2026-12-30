@@ -153,6 +153,9 @@ void ProgrammerWorker::InstallFirmware(const LeonardoPort& port,
         QSerialPort serial;
         serial.setPortName(port.name);
         serial.setBaudRate(1200);
+        // Restoring the old baud rate on close makes the Arduino core drop its
+        // bootloader request while the watchdog reset still fires.
+        serial.setSettingsRestoredOnClose(false);
         if (!serial.open(QIODevice::ReadWrite)) {
             emit FirmwareFinished(
                 false,
@@ -163,12 +166,20 @@ void ProgrammerWorker::InstallFirmware(const LeonardoPort& port,
         // Closing a 1200-baud connection with DTR low starts Caterina.
         serial.setDataTerminalReady(false);
         serial.close();
-        boot_port = WaitForPort(true, 10000, boot_ports);
+        boot_port = WaitForPort(true, 5000, boot_ports);
+        if (boot_port.isEmpty()) {
+            emit Progress(tr("Press the Leonardo's reset button now"), 0, 0);
+            emit Log(
+                tr("The bootloader did not start automatically. Press the "
+                   "Leonardo's reset button once now; waiting 30 seconds…"));
+            boot_port = WaitForPort(true, 30000, boot_ports);
+        }
         if (boot_port.isEmpty()) {
             emit FirmwareFinished(
                 false,
-                tr("The Leonardo bootloader did not appear. Press the reset "
-                   "button on the Leonardo and try again within 8 seconds."),
+                tr("The Leonardo bootloader did not appear. Start the "
+                   "installation again and press the Leonardo's reset button "
+                   "once when asked."),
                 QString());
             return;
         }
@@ -283,8 +294,8 @@ bool ProgrammerWorker::RunAvrdude(const QString& avrdude, const QString& config,
             process.kill();
             process.waitForFinished(3000);
             *error =
-                tr("AVRDUDE timed out after two minutes. The bootloader "
-                   "is protected; retry the installation.");
+                tr("AVRDUDE timed out after two minutes. Reconnect the "
+                   "Leonardo's USB cable and try again.");
             return false;
         }
     }

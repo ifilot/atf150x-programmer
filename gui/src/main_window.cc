@@ -970,7 +970,8 @@ void MainWindow::OnFirmwareFinished(bool ok, const QString& message,
         QMessageBox::critical(
             this, tr("Firmware installation failed"),
             message + QStringLiteral("\n\n") +
-                tr("The Arduino bootloader is protected; you can retry."));
+                tr("It is safe to try again: the installation does not "
+                   "change the Arduino bootloader."));
     }
     // The sketch usually returns on its previous port; otherwise the first
     // sketch port is selected. Either way the new firmware is probed.
